@@ -1,12 +1,12 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 
 app = FastAPI()
 
 # describing the shape of the book
 class Book(BaseModel):
-    title:str
-    author:str
+    title: str
+    author: str
 
 
 books = [
@@ -52,10 +52,35 @@ def get_author_name(author_name : str):
 
 # post requests
 @app.post("/books")
-def create_book(book = Book):
+def create_book(book : Book):
     new_book = {
         "id" : len(books)+1,
         "author" : book.author,
         "title" : book.title
     }
+    books.append(new_book)
     return new_book
+
+
+class author_details(BaseModel):
+    name: str = Field(min_length=1,max_length=100)
+    phone_number:str
+    age:int = Field(gt=25)
+
+
+@app.post("/authors")
+def create_new_authors(author:author_details):
+    new_author = {
+        "id":len(authors)+1,
+        "name": author.name,
+        "age":author.age,
+        "phone_number":author.phone_number
+    }
+    authors.append(new_author)
+    return new_author
+
+
+
+@app.get("/authors")
+def get_authors():
+    return authors
